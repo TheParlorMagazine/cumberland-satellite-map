@@ -257,6 +257,12 @@ if (document.documentElement.hasAttribute('data-embed') && parent !== window) {
   const schedule = () => {
     if (!pending) { pending = true; requestAnimationFrame(report); }
   };
+  window.addEventListener('message', event => {
+    if (event.source !== parent || event.data?.type !== 'parlor-request-height') return;
+    if (targetOrigin !== '*' && event.origin !== targetOrigin) return;
+    lastHeight = 0;
+    schedule();
+  });
   new ResizeObserver(schedule).observe(content);
   window.addEventListener('resize', schedule);
   window.addEventListener('load', schedule);

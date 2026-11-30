@@ -7,9 +7,14 @@ const {chromium}=require('/tmp/parlor-tour-validation/node_modules/playwright-co
  await p.route('**/*',r=>{
   const url=r.request().url()
   if(url.includes('leaflet@1.9.4/dist/leaflet.')){const css=url.endsWith('.css');return r.fulfill({contentType:css?'text/css':'text/javascript',body:fs.readFileSync('/tmp/parlor-tour-validation/node_modules/leaflet/dist/leaflet.'+(css?'css':'js'))})}
+  if(url.endsWith('/host'))return r.fulfill({contentType:'text/html',body:'<body></body>'})
   if(url.includes('/map.html'))return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../public/embeds/cumberland-satellite-map.html'),'utf8')})
   return r.abort()
  })
+ await p.goto('https://map.fixture/host')
+ await p.setContent('<iframe src="https://child.fixture/map.html?embed=1" style="width:100%;height:500px;border:0"></iframe>',{waitUntil:'load'})
+ await p.evaluate(()=>{window.reportedHeight=0;addEventListener('message',e=>{if(e.source===document.querySelector('iframe').contentWindow&&e.data?.type==='embed-height')window.reportedHeight=e.data.height});document.querySelector('iframe').contentWindow.postMessage({type:'parlor-request-height'},'*')})
+ await p.waitForFunction(()=>window.reportedHeight>500)
  await p.goto('https://map.fixture/map.html?embed=1')
  const buttons=p.locator('nav button'),boxes=[]
  for(let i=0;i<5;i++)boxes.push(await buttons.nth(i).boundingBox())
