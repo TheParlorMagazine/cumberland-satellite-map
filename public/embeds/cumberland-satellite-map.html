@@ -45,7 +45,8 @@ h2{font-size:clamp(1.55rem,2.65vw,2.1rem);margin:0}
 .pin-icon.is-proposed span{background:white;border:3px dashed var(--black)}
 .pin-label{width:max-content;white-space:normal;max-width:min(240px,calc(100vw - 48px));text-align:center;font:600 .9rem var(--body);color:var(--black);border:1px solid var(--line);box-shadow:none}
 .pin-icon:focus-visible{outline:2px solid white}
-.flow-arrow{background:none;border:0;color:white;font:bold 29px/30px Georgia,serif;text-align:center;text-shadow:0 1px 5px black}
+.flow-arrow{display:grid;place-items:center;background:var(--black);border:3px solid var(--pink);border-radius:50%;box-shadow:0 2px 8px #0009}
+.flow-arrow svg{display:block;width:32px;height:32px;color:var(--pink)}
 .leaflet-control-attribution{font:12px/1.25 system-ui,sans-serif}
 @media(max-width:440px){nav button{font-size:.8rem;padding:.45rem .3rem}}
 @media(max-width:700px){main,.masthead div{width:calc(100% - 1.5rem)}.panel{grid-template-columns:1fr}#map{min-height:360px}aside{border-left:0;border-top:1px solid var(--line)}.deck{font-size:1.03rem}}
@@ -198,10 +199,11 @@ function drawFlow() {
   flowButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.flow === flowMode)));
   if (!flowLayer) return;
   const center = [(river[0] + reservoir[0]) / 2, (river[1] + reservoir[1]) / 2];
-  L.polyline([river, reservoir], { color: '#fce8ef', weight: 4, dashArray: '8 7', interactive: false }).addTo(flowLayer);
+  L.polyline([river, reservoir], { color: '#0a0a0a', weight: 9, opacity: .9, interactive: false }).addTo(flowLayer);
+  L.polyline([river, reservoir], { color: '#f2b8c6', weight: 5, opacity: 1, dashArray: '10 8', interactive: false }).addTo(flowLayer);
   L.marker(center, {
     interactive: false, keyboard: false,
-    icon: L.divIcon({ className: 'flow-arrow', html: storing ? '↓' : '↑', iconSize: [30, 30], iconAnchor: [15, 15] })
+    icon: L.divIcon({ className: 'flow-arrow', html: `<svg viewBox="0 0 32 32" aria-hidden="true" style="transform:rotate(${storing ? 0 : 180}deg)"><path d="M16 5v22M6 17l10 10 10-10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`, iconSize: [46, 46], iconAnchor: [23, 23] })
   }).addTo(flowLayer);
 }
 

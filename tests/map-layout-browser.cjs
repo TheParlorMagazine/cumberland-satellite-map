@@ -26,6 +26,14 @@ const {chromium}=require('/tmp/parlor-tour-validation/node_modules/playwright-co
  assert.ok(label.y>=map.y,JSON.stringify({width,selected,label,map}))
  assert.ok(label.y+label.height<marker.y+marker.height/2)
  assert.ok(Math.abs(label.x+label.width/2-marker.x-marker.width/2)<3)
+ if(selected===2){
+  const arrow=p.locator('.flow-arrow')
+  const box=await arrow.boundingBox();assert.ok(box.width>=44&&box.height>=44)
+  assert.equal(await arrow.locator('svg').evaluate(el=>el.style.transform),'rotate(0deg)')
+  await p.locator('[data-flow="release"]').click()
+  assert.equal(await p.locator('.flow-arrow svg').evaluate(el=>el.style.transform),'rotate(180deg)')
+  await p.locator('[data-flow="store"]').click()
+ }
  const wrapper=await p.locator('.map-wrap').boundingBox()
  assert.ok(Math.abs(map.height-wrapper.height)<2,JSON.stringify({width,selected,map,wrapper}))
  }
