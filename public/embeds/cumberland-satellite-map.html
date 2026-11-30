@@ -181,7 +181,7 @@ if (map) {
       alt: stop.label
     }).addTo(map);
     marker.getElement().setAttribute('aria-label', stop.label);
-    marker.bindTooltip(stop.label, { className: 'pin-label', direction: 'top', offset: [0, -8] });
+    marker.bindTooltip(index === 4 ? 'Proposed plant<br>approximate location' : stop.label, { className: 'pin-label', direction: 'top', offset: [0, -8] });
     marker.on('click', () => selectStop(index));
     markers.push({ marker, index });
   }
