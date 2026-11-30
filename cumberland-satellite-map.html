@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore Cobbs Creek Reservoir, the James River and Dominion Energy’s proposed plant on a satellite map.">
+<title>Follow the Water from Cumberland to Henrico | The Parlor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--black:#0a0a0a;--white:#fff;--pink:#f2b8c6;--pink-bg:#fce8ef;--line:#e9ccd6;--muted:#61565c;--display:"Playfair Display",Georgia,serif;--body:"Source Serif 4",Georgia,serif;color:var(--black);background:var(--white);font:400 17px/1.55 var(--body)}
+*{box-sizing:border-box}
+body{margin:0}
+a{color:inherit;text-underline-offset:.22em}
+.masthead{background:var(--black);color:var(--white);border-bottom:5px solid var(--pink)}
+.masthead div{width:min(1120px,calc(100% - 2.5rem));margin:auto;padding:.62rem 0}
+.masthead a{font:700 1.5rem/1.25 var(--display);text-decoration:none}
+main{width:min(1120px,calc(100% - 2.5rem));margin:clamp(1.6rem,4.8vw,3.6rem) auto 2rem}
+h1,h2{font-family:var(--display);line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(2.05rem,5.45vw,4.25rem);margin:0;letter-spacing:-.035em}
+.deck{max-width:62ch;color:var(--muted);margin:.7rem 0 1.6rem;font-size:1.12rem}
+nav,.flow-buttons{display:flex;gap:.45rem;flex-wrap:wrap}
+nav{margin-bottom:.7rem}
+button{background:var(--white);color:inherit;border:1px solid var(--line);border-radius:2px;padding:.48rem .72rem;min-height:44px;font:600 .96rem/1.2 var(--body);cursor:pointer}
+button:hover{background:var(--pink-bg)}
+button[aria-pressed="true"]{background:var(--black);color:var(--white);border-color:var(--black);box-shadow:inset 0 -3px var(--pink)}
+a:focus-visible,button:focus-visible{outline:3px solid #96344d;outline-offset:3px}
+.panel{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(16.5rem,1fr);border:1px solid var(--line)}
+.map-wrap{position:relative;min-width:0;background:#27362f}
+#map{height:clamp(400px,51vw,510px);background:transparent;z-index:1}
+#map-status{position:absolute;z-index:2;pointer-events:none;top:3.6rem;left:1rem;right:1rem;margin:auto;width:max-content;max-width:calc(100% - 2rem);background:var(--black);color:var(--white);padding:.45rem .65rem;font-size:.9rem}
+#map-status:empty{display:none}
+aside{padding:clamp(1.1rem,3vw,1.75rem);border-left:1px solid var(--line);background:var(--pink-bg)}
+h2{font-size:clamp(1.55rem,2.65vw,2.1rem);margin:0}
+#detail{margin:.85rem 0 1rem}
+#flow-note{font-size:.9rem;color:var(--muted)}
+#source{font-weight:600}
+.pin-icon{background:transparent;border:none}
+.pin-icon span{display:block;width:19px;height:19px;margin:6px;border:2px solid var(--black);border-radius:50%;background:var(--pink);box-shadow:0 0 0 3px rgb(255 255 255 / .67)}
+.pin-icon.is-proposed span{background:white;border:3px dashed var(--black)}
+.pin-label{font:600 .9rem var(--body);color:var(--black);border:1px solid var(--line);box-shadow:none}
+.pin-icon:focus-visible{outline:2px solid white}
+.flow-arrow{background:none;border:0;color:white;font:bold 29px/30px Georgia,serif;text-align:center;text-shadow:0 1px 5px black}
+.leaflet-control-attribution{font:12px/1.25 system-ui,sans-serif}
+@media(max-width:700px){main,.masthead div{width:calc(100% - 1.5rem)}.panel{grid-template-columns:1fr}#map{height:360px}aside{border-left:0;border-top:1px solid var(--line)}.deck{font-size:1.03rem}}
+html[data-embed] .masthead{display:none}
+html[data-embed] main{width:100%;margin:0}
+html[data-embed] .panel{border-color:var(--line)}
+</style>
+<script>
+if (new URLSearchParams(location.search).get('embed') === '1') {
+  document.documentElement.setAttribute('data-embed', '');
+}
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+</head>
+<body>
+<header class="masthead"><div><a href="https://theparlormagazine.com/">The Parlor</a></div></header>
+<main>
+<h1>Follow the Water from Cumberland to Henrico</h1>
+<p class="deck">A satellite look at Cobbs Creek Reservoir, the James River and the proposed gas plant that would need a share of the water.</p>
+<nav aria-label="Map stops">
+<button type="button" data-stop="0" aria-pressed="true">Regional view</button>
+<button type="button" data-stop="1" aria-pressed="false">Cobbs Creek Reservoir</button>
+<button type="button" data-stop="2" aria-pressed="false">James River</button>
+<button type="button" data-stop="3" aria-pressed="false">Henrico intake</button>
+<button type="button" data-stop="4" aria-pressed="false">Proposed plant</button>
+</nav>
+<div class="panel">
+<div class="map-wrap"><div id="map" aria-label="Satellite map of the James River in central Virginia"></div><p id="map-status" role="status">Loading satellite imagery…</p></div>
+<aside>
+<div aria-live="polite"><h2 id="heading">Two counties, one water supply</h2><p id="detail">Cobbs Creek Reservoir sits in Cumberland County. Henrico operates it to support withdrawals downstream on the James River.</p></div>
+<div id="flow" hidden><div class="flow-buttons" role="group" aria-label="Reservoir operation">
+<button type="button" data-flow="store" aria-pressed="true">Store water</button>
+<button type="button" data-flow="release" aria-pressed="false">Release water</button>
+</div><p id="flow-note" aria-live="polite"></p></div>
+<a id="source" href="https://henrico.gov/projects/cobbs-creek-reservoir/" target="_blank" rel="noopener">Read the source</a>
+</aside>
+</div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+const element = id => document.getElementById(id);
+const reservoir = [37.72030, -78.19160];
+const river = [37.73459, -78.19195];
+const intake = [37.55889, -77.62111];
+const plant = [37.66527, -78.24223];
+const countySource = 'https://henrico.gov/projects/cobbs-creek-reservoir/';
+
+const stops = [
+  {
+    title: 'Two counties, one water supply',
+    detail: 'Cobbs Creek Reservoir sits in Cumberland County. Henrico operates it to support withdrawals downstream on the James River.',
+    source: countySource
+  },
+  {
+    point: reservoir, zoom: 14, label: 'Cobbs Creek Reservoir',
+    title: 'A reservoir in Cumberland',
+    detail: 'Henrico owns and operates the reservoir. A proposed water agreement set out access for Cumberland of up to 7 million gallons a day at rates to be set annually.',
+    source: 'https://henrico.gov/pdfs/manager/meetings2025/101425regmins.PDF'
+  },
+  {
+    point: river, zoom: 14, label: 'James River near Cobbs Creek',
+    title: 'The James River moves the water',
+    detail: 'Switch between storing water from the James and releasing it back into the river when flows are low.',
+    source: countySource
+  },
+  {
+    point: intake, zoom: 14, label: 'Henrico raw-water intake',
+    title: 'Henrico draws water downstream',
+    detail: 'Henrico’s raw-water intake is on the James River. The river carries released water downstream from Cumberland.',
+    source: 'https://law.lis.virginia.gov/admincode/title9/agency25/chapter260/section420/'
+  },
+  {
+    point: plant, zoom: 13, label: 'Proposed plant · approximate location',
+    title: 'Dominion’s proposed power plant',
+    detail: 'Cumberland approved a local land-use permit for Dominion Energy’s proposed power station off Duncan Store Road. The project would need a water supply. The pin marks the general area.',
+    source: 'https://www.cumberlandcounty.virginia.gov/343/Cumberland-Energy-Center-Project'
+  }
+];
+
+const stopButtons = Array.from(document.querySelectorAll('[data-stop]'));
+const flowButtons = Array.from(document.querySelectorAll('[data-flow]'));
+const status = element('map-status');
+const map = window.L ? L.map('map', { scrollWheelZoom: false, maxZoom: 18 }) : null;
+const flowLayer = map && L.layerGroup().addTo(map);
+const markers = [];
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let currentStop = 0;
+let flowMode = 'store';
+
+if (map) {
+  map.fitBounds([reservoir, river, intake, plant], { padding: [32, 32] });
+  const tilePath = '/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  const hosts = ['https://services.arcgisonline.com', 'https://server.arcgisonline.com'];
+  const tiles = L.tileLayer(hosts[0] + tilePath, {
+    maxZoom: 18,
+    attribution: 'Imagery © Esri, Vantor, Earthstar Geographics and the GIS User Community'
+  });
+  let receivedTile = false;
+  let triedAlternate = false;
+  tiles.on('tileload', () => {
+    receivedTile = true;
+    status.textContent = '';
+  });
+  tiles.on('tileerror', () => {
+    if (!receivedTile && !triedAlternate) {
+      triedAlternate = true;
+      tiles.setUrl(hosts[1] + tilePath);
+    } else if (!receivedTile) {
+      status.textContent = 'Satellite imagery could not load.';
+    }
+  });
+  tiles.addTo(map);
+
+  for (let index = 1; index < stops.length; index++) {
+    const stop = stops[index];
+    const marker = L.marker(stop.point, {
+      icon: L.divIcon({
+        className: index === 4 ? 'pin-icon is-proposed' : 'pin-icon',
+        html: '<span aria-hidden="true"></span>',
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
+        tooltipAnchor: [13, 0]
+      }),
+      title: stop.label,
+      alt: stop.label
+    }).addTo(map);
+    marker.getElement().setAttribute('aria-label', stop.label);
+    marker.bindTooltip(stop.label, { className: 'pin-label' });
+    marker.on('click', () => selectStop(index));
+    markers.push({ marker, index });
+  }
+} else {
+  status.textContent = 'The satellite map could not load.';
+}
+
+function drawFlow() {
+  if (flowLayer) flowLayer.clearLayers();
+  if (currentStop !== 2) return;
+  const storing = flowMode === 'store';
+  element('flow-note').textContent = storing
+    ? 'Water moves from the James River into storage. The dashed line shows the direction schematically.'
+    : 'Water returns to the James River and continues downstream. The dashed line shows the direction schematically.';
+  flowButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.flow === flowMode)));
+  if (!flowLayer) return;
+  const center = [(river[0] + reservoir[0]) / 2, (river[1] + reservoir[1]) / 2];
+  L.polyline([river, reservoir], { color: '#fce8ef', weight: 4, dashArray: '8 7', interactive: false }).addTo(flowLayer);
+  L.marker(center, {
+    interactive: false, keyboard: false,
+    icon: L.divIcon({ className: 'flow-arrow', html: storing ? '↓' : '↑', iconSize: [30, 30], iconAnchor: [15, 15] })
+  }).addTo(flowLayer);
+}
+
+function selectStop(index) {
+  currentStop = index;
+  const stop = stops[index];
+  element('heading').textContent = stop.title;
+  element('detail').textContent = stop.detail;
+  element('source').href = stop.source;
+  element('flow').hidden = index !== 2;
+  stopButtons.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.stop) === index)));
+  if (map) {
+    if (index === 0) {
+      map.fitBounds(stops.slice(1).map(item => item.point), { padding: [32, 32], animate: false });
+    } else if (index === 2) {
+      map.fitBounds([river, reservoir], { padding: [65, 65], maxZoom: 14, animate: !reducedMotion });
+    } else {
+      map.setView(stop.point, stop.zoom, { animate: !reducedMotion });
+    }
+    for (const { marker, index: markerIndex } of markers) {
+      if (markerIndex === index) marker.openTooltip();
+      else marker.closeTooltip();
+    }
+  }
+  drawFlow();
+}
+
+stopButtons.forEach(button => button.addEventListener('click', () => selectStop(Number(button.dataset.stop))));
+flowButtons.forEach(button => button.addEventListener('click', () => {
+  flowMode = button.dataset.flow;
+  drawFlow();
+}));
+selectStop(0);
+});
+</script>
+</body>
+</html>
