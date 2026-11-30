@@ -31,8 +31,8 @@ button:hover{background:var(--pink-bg)}
 button[aria-pressed="true"]{background:var(--black);color:var(--white);border-color:var(--black);box-shadow:inset 0 -3px var(--pink)}
 a:focus-visible,button:focus-visible{outline:3px solid #96344d;outline-offset:3px}
 .panel{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(16.5rem,1fr);border:1px solid var(--line)}
-.map-wrap{position:relative;min-width:0;background:#27362f}
-#map{height:clamp(400px,51vw,510px);background:transparent;z-index:1}
+.map-wrap{position:relative;min-width:0;background:#27362f;display:flex;flex-direction:column}
+#map{flex:1;min-height:clamp(400px,51vw,510px);background:transparent;z-index:1}
 #map-status{position:absolute;z-index:2;pointer-events:none;top:3.6rem;left:1rem;right:1rem;margin:auto;width:max-content;max-width:calc(100% - 2rem);background:var(--black);color:var(--white);padding:.45rem .65rem;font-size:.9rem}
 #map-status:empty{display:none}
 aside{padding:clamp(1.1rem,3vw,1.75rem);border-left:1px solid var(--line);background:var(--pink-bg)}
@@ -43,12 +43,12 @@ h2{font-size:clamp(1.55rem,2.65vw,2.1rem);margin:0}
 .pin-icon{background:transparent;border:none}
 .pin-icon span{display:block;width:19px;height:19px;margin:6px;border:2px solid var(--black);border-radius:50%;background:var(--pink);box-shadow:0 0 0 3px rgb(255 255 255 / .67)}
 .pin-icon.is-proposed span{background:white;border:3px dashed var(--black)}
-.pin-label{white-space:normal;max-width:min(240px,calc(100vw - 48px));text-align:center;font:600 .9rem var(--body);color:var(--black);border:1px solid var(--line);box-shadow:none}
+.pin-label{width:max-content;white-space:normal;max-width:min(240px,calc(100vw - 48px));text-align:center;font:600 .9rem var(--body);color:var(--black);border:1px solid var(--line);box-shadow:none}
 .pin-icon:focus-visible{outline:2px solid white}
 .flow-arrow{background:none;border:0;color:white;font:bold 29px/30px Georgia,serif;text-align:center;text-shadow:0 1px 5px black}
 .leaflet-control-attribution{font:12px/1.25 system-ui,sans-serif}
 @media(max-width:440px){nav button{font-size:.8rem;padding:.45rem .3rem}}
-@media(max-width:700px){main,.masthead div{width:calc(100% - 1.5rem)}.panel{grid-template-columns:1fr}#map{height:360px}aside{border-left:0;border-top:1px solid var(--line)}.deck{font-size:1.03rem}}
+@media(max-width:700px){main,.masthead div{width:calc(100% - 1.5rem)}.panel{grid-template-columns:1fr}#map{min-height:360px}aside{border-left:0;border-top:1px solid var(--line)}.deck{font-size:1.03rem}}
 html[data-embed] .masthead{display:none}
 html[data-embed] main{width:100%;margin:0}
 html[data-embed] .panel{border-color:var(--line)}
@@ -136,6 +136,13 @@ let currentStop = 0;
 let flowMode = 'store';
 
 if (map) {
+  // Sidebar text and flow controls can change the grid row height. Leaflet
+  // must refresh its tile viewport whenever the stretched map changes size.
+  let resizeFrame;
+  new ResizeObserver(() => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+  }).observe(element('map'));
   map.fitBounds([reservoir, river, intake, plant], { padding: [32, 32] });
   const tilePath = '/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   const hosts = ['https://services.arcgisonline.com', 'https://server.arcgisonline.com'];

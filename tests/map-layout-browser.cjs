@@ -17,13 +17,18 @@ const {chromium}=require('/tmp/parlor-tour-validation/node_modules/playwright-co
  assert.equal(boxes[3].y,boxes[4].y);assert.ok(boxes[3].y>boxes[0].y)
  assert.ok(Math.abs((boxes[0].x+boxes[2].x+boxes[2].width)/2-width/2)<2)
  assert.ok(Math.abs((boxes[3].x+boxes[4].x+boxes[4].width)/2-width/2)<2)
- await buttons.nth(4).click()
- await p.locator('.leaflet-tooltip').waitFor({state:'visible'})
+ for(const selected of [1,2,3,4]){
+ await buttons.nth(selected).click()
  await p.waitForTimeout(500)
- const label=await p.locator('.leaflet-tooltip').boundingBox(),map=await p.locator('#map').boundingBox(),marker=await p.locator('.is-proposed').boundingBox()
+ await p.locator('.leaflet-tooltip').waitFor({state:'visible'})
+ const label=await p.locator('.leaflet-tooltip').boundingBox(),map=await p.locator('#map').boundingBox(),marker=await p.locator('.pin-icon').nth(selected-1).boundingBox()
  assert.ok(label.x>=map.x&&label.x+label.width<=map.x+map.width,JSON.stringify({width,label,map}))
+ assert.ok(label.y>=map.y,JSON.stringify({width,selected,label,map}))
  assert.ok(label.y+label.height<marker.y+marker.height/2)
  assert.ok(Math.abs(label.x+label.width/2-marker.x-marker.width/2)<3)
+ const wrapper=await p.locator('.map-wrap').boundingBox()
+ assert.ok(Math.abs(map.height-wrapper.height)<2,JSON.stringify({width,selected,map,wrapper}))
+ }
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  await p.close();console.log(`PASS centered 3+2 buttons and unclipped label above marker at ${width}px`)
  }}finally{await browser.close()}
