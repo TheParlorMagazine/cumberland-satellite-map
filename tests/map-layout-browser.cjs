@@ -1,0 +1,30 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
+const {chromium}=require('/tmp/parlor-tour-validation/node_modules/playwright-core')
+;(async()=>{
+ const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']})
+ try{for(const width of [390,720,1120]){
+ const p=await browser.newPage({viewport:{width,height:1600}})
+ await p.route('**/*',r=>{
+  const url=r.request().url()
+  if(url.includes('leaflet@1.9.4/dist/leaflet.')){const css=url.endsWith('.css');return r.fulfill({contentType:css?'text/css':'text/javascript',body:fs.readFileSync('/tmp/parlor-tour-validation/node_modules/leaflet/dist/leaflet.'+(css?'css':'js'))})}
+  if(url.includes('/map.html'))return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../public/embeds/cumberland-satellite-map.html'),'utf8')})
+  return r.abort()
+ })
+ await p.goto('https://map.fixture/map.html?embed=1')
+ const buttons=p.locator('nav button'),boxes=[]
+ for(let i=0;i<5;i++)boxes.push(await buttons.nth(i).boundingBox())
+ assert.equal(boxes[0].y,boxes[1].y);assert.equal(boxes[1].y,boxes[2].y)
+ assert.equal(boxes[3].y,boxes[4].y);assert.ok(boxes[3].y>boxes[0].y)
+ assert.ok(Math.abs((boxes[0].x+boxes[2].x+boxes[2].width)/2-width/2)<2)
+ assert.ok(Math.abs((boxes[3].x+boxes[4].x+boxes[4].width)/2-width/2)<2)
+ await buttons.nth(4).click()
+ await p.locator('.leaflet-tooltip').waitFor({state:'visible'})
+ await p.waitForTimeout(500)
+ const label=await p.locator('.leaflet-tooltip').boundingBox(),map=await p.locator('#map').boundingBox(),marker=await p.locator('.is-proposed').boundingBox()
+ assert.ok(label.x>=map.x&&label.x+label.width<=map.x+map.width,JSON.stringify({width,label,map}))
+ assert.ok(label.y+label.height<marker.y+marker.height/2)
+ assert.ok(Math.abs(label.x+label.width/2-marker.x-marker.width/2)<3)
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ await p.close();console.log(`PASS centered 3+2 buttons and unclipped label above marker at ${width}px`)
+ }}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)})
