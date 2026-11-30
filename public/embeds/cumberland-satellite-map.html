@@ -226,5 +226,30 @@ flowButtons.forEach(button => button.addEventListener('click', () => {
 selectStop(0);
 });
 </script>
+<script>
+// Let the article size this cross-origin iframe to the complete interactive.
+if (document.documentElement.hasAttribute('data-embed') && parent !== window) {
+  const content = document.querySelector('main');
+  let pending = false, lastHeight = 0;
+  let targetOrigin = '*';
+  try { targetOrigin = new URL(document.referrer).origin; } catch {}
+  const report = () => {
+    pending = false;
+    const height = Math.ceil(content.getBoundingClientRect().bottom + window.scrollY);
+    if (height > 0 && height !== lastHeight) {
+      lastHeight = height;
+      parent.postMessage({ type: 'embed-height', height }, targetOrigin);
+    }
+  };
+  const schedule = () => {
+    if (!pending) { pending = true; requestAnimationFrame(report); }
+  };
+  new ResizeObserver(schedule).observe(content);
+  window.addEventListener('resize', schedule);
+  window.addEventListener('load', schedule);
+  document.fonts?.addEventListener('loadingdone', schedule);
+  schedule();
+}
+</script>
 </body>
 </html>
