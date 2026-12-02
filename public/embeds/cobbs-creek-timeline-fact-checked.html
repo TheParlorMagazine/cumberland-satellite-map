@@ -25,10 +25,6 @@ main { margin: 0 auto; max-width: 760px; padding: clamp(14px, 4vw, 35px); border
 header { padding-bottom: 1rem; border-bottom: 1px solid var(--rule) }
 h1 { margin: 0; font: 700 clamp(1.95rem, 6vw, 3.2rem)/1.07 var(--display); letter-spacing: -.025em; text-wrap: balance }
 header p { max-width: 61ch; margin: .6rem 0 0; color: var(--muted) }
-.timeline { list-style: none; position: relative; margin: 1.15rem 0 0; padding: 0 0 0 1.3rem }
-.timeline::before { content: ""; position: absolute; width: 1px; background: var(--rule); inset: .55rem auto 1.2rem .275rem }
-.event { position: relative; padding-bottom: 1.18rem }
-.event::before { content: ""; position: absolute; left: -1.3rem; top: .39rem; width: .56rem; height: .56rem; border: 1px solid var(--accent); background: var(--pink); border-radius: 50%; box-shadow: 0 0 0 3px white }
 .date { margin: 0 0 .1rem; color: var(--accent); font: 700 .77rem/1.5 system-ui, sans-serif; letter-spacing: .045em }
 h2 { margin: 0; font: 700 clamp(1.16rem, 4vw, 1.6rem)/1.22 var(--display) }
 .event p { margin: .36rem 0 }
@@ -51,6 +47,98 @@ summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outli
 .detail ul { margin: .3rem 0 .45rem; padding-left: 1.2rem }
 .detail a { color: var(--accent); text-underline-offset: .15em }
 @media (max-width: 420px) { .route { font-size: .74rem } }
+
+.carousel {
+  display: grid;
+  grid-template-columns: clamp(32px, 7vw, 48px) minmax(0, 1fr) clamp(32px, 7vw, 48px);
+  align-items: start;
+  gap: clamp(4px, 1.25vw, 12px);
+  margin: 1rem 0 0;
+}
+.timeline {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  list-style: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-color: var(--rule) transparent;
+  scrollbar-width: thin;
+}
+.carousel[data-ready] .timeline { scrollbar-width: none }
+.event {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  min-width: 0;
+  padding: .8rem 3px .75rem;
+}
+.carousel-nav {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  color: var(--muted);
+  border-bottom: 1px solid var(--rule);
+}
+.carousel-nav[hidden], .chevron[hidden] { display: none }
+.year {
+  position: relative;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 1px .4rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 600 clamp(.64rem, 2.2vw, .76rem)/1.15 system-ui, sans-serif;
+  cursor: pointer;
+}
+.year[aria-current="step"] { color: var(--accent) }
+.year[aria-current="step"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--accent);
+}
+.chevron {
+  grid-row: 2;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  width: 100%;
+  margin-top: 3.2rem;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  color: var(--accent);
+  background: var(--blush);
+  cursor: pointer;
+}
+.chevron.previous { grid-column: 1; --pulse-direction: -4px; --chevron-angle: -135deg }
+.chevron.next { grid-column: 3; --pulse-direction: 4px; --chevron-angle: 45deg }
+.chevron span { display: grid; place-items: center; width: 18px; height: 18px }
+.chevron span::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(var(--chevron-angle));
+}
+.chevron[aria-disabled="true"] { opacity: .46; cursor: default }
+.chevron[aria-disabled="false"] span { animation: nudge 1.55s ease-in-out 3 }
+.chevron[aria-disabled="false"]:hover { background: var(--pink) }
+.carousel button:focus-visible, .timeline:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+@keyframes nudge { 0%, 70%, 100% { transform: translateX(0) } 42% { transform: translateX(var(--pulse-direction)) } }
+@media (prefers-reduced-motion: reduce) { .chevron[aria-disabled="false"] span { animation: none } }
+
 </style>
 </head>
 <body>
@@ -59,7 +147,18 @@ summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outli
   <h1>How money moves through Cobbs Creek</h1>
   <p>The reservoir sits in Cumberland County. Henrico owns and operates it. Follow the payments from the original deal to Henrico’s November 2026 update on Cumberland’s access to water.</p>
 </header>
-<ol class="timeline" role="list">
+<section class="carousel" aria-label="Cobbs Creek timeline">
+  <div class="carousel-nav" aria-label="Jump to a milestone" hidden>
+    <button class="year" type="button" aria-label="Early project costs, by August 2010">2010</button>
+    <button class="year" type="button" aria-label="Reservoir agreement, August 2010">2010</button>
+    <button class="year" type="button" aria-label="Construction, 2017 to 2025">2017–25</button>
+    <button class="year" type="button" aria-label="Water sales, fiscal year 2025">FY 2025</button>
+    <button class="year" type="button" aria-label="Cumberland’s water access, November 2026">2026</button>
+  </div>
+  <button class="chevron previous" type="button" aria-label="Previous milestone" aria-controls="milestones" hidden><span aria-hidden="true"></span></button>
+  <button class="chevron next" type="button" aria-label="Next milestone" aria-controls="milestones" hidden><span aria-hidden="true"></span></button>
+  <div class="sr-only" role="status"></div>
+  <ol class="timeline" id="milestones" role="list" aria-label="Milestones" tabindex="0">
   <li class="event">
     <p class="date">By August 2010</p>
     <h2>Cumberland covers early project costs</h2>
@@ -137,7 +236,71 @@ summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outli
       </div>
     </details>
   </li>
-</ol>
+  </ol>
+</section>
 </main>
+<script>
+(() => {
+  const carousel = document.querySelector(".carousel");
+  const track = carousel.querySelector(".timeline");
+  const slides = [...track.children];
+  const navigation = carousel.querySelector(".carousel-nav");
+  const years = [...navigation.querySelectorAll("button")];
+  const previous = carousel.querySelector(".previous");
+  const next = carousel.querySelector(".next");
+  const status = carousel.querySelector("[role='status']");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let current = -1;
+  let scrollTimer;
+  let requested;
+
+  function showState(index) {
+    if (index === current) return;
+    current = index;
+    years.forEach((year, position) => {
+      if (position === index) year.setAttribute("aria-current", "step");
+      else year.removeAttribute("aria-current");
+    });
+    previous.setAttribute("aria-disabled", String(index === 0));
+    next.setAttribute("aria-disabled", String(index === slides.length - 1));
+    status.textContent = "Milestone " + (index + 1) + " of " + slides.length + ": " +
+      slides[index].querySelector("h2").textContent;
+  }
+
+  function goTo(index) {
+    if (index < 0 || index >= slides.length) return;
+    requested = index;
+    track.scrollTo({
+      left: slides[index].offsetLeft - slides[0].offsetLeft,
+      behavior: reducedMotion.matches ? "auto" : "smooth"
+    });
+    showState(index);
+  }
+
+  track.addEventListener("scroll", () => {
+    window.clearTimeout(scrollTimer);
+    scrollTimer = window.setTimeout(() => {
+      requested = undefined;
+      const index = Math.round(track.scrollLeft / track.clientWidth);
+      if (index >= 0 && index < slides.length) showState(index);
+    }, 140);
+  }, { passive: true });
+
+  track.addEventListener("keydown", event => {
+    if (event.target !== track) return;
+    const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (direction === undefined) return;
+    event.preventDefault();
+    goTo((requested ?? current) + direction);
+  });
+  years.forEach((year, index) => year.addEventListener("click", () => goTo(index)));
+  previous.addEventListener("click", () => goTo((requested ?? current) - 1));
+  next.addEventListener("click", () => goTo((requested ?? current) + 1));
+
+  showState(0);
+  navigation.hidden = previous.hidden = next.hidden = false;
+  carousel.dataset.ready = "";
+})();
+</script>
 </body>
 </html>
