@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How money moves through Cobbs Creek | The Parlor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --ink: #171214;
+  --muted: #62545a;
+  --pink: #f2b8c6;
+  --blush: #fdf2f5;
+  --accent: #863951;
+  --rule: #dec8d1;
+  --display: "Playfair Display", Georgia, serif;
+  --body: "Source Serif 4", Georgia, serif;
+}
+* { box-sizing: border-box }
+body { margin: 0; color: var(--ink); background: white; font: 1rem/1.49 var(--body) }
+main { margin: 0 auto; max-width: 760px; padding: clamp(14px, 4vw, 35px); border-top: 5px solid var(--pink) }
+header { padding-bottom: 1rem; border-bottom: 1px solid var(--rule) }
+h1 { margin: 0; font: 700 clamp(1.95rem, 6vw, 3.2rem)/1.07 var(--display); letter-spacing: -.025em; text-wrap: balance }
+header p { max-width: 61ch; margin: .6rem 0 0; color: var(--muted) }
+.timeline { list-style: none; position: relative; margin: 1.15rem 0 0; padding: 0 0 0 1.3rem }
+.timeline::before { content: ""; position: absolute; width: 1px; background: var(--rule); inset: .55rem auto 1.2rem .275rem }
+.event { position: relative; padding-bottom: 1.18rem }
+.event::before { content: ""; position: absolute; left: -1.3rem; top: .39rem; width: .56rem; height: .56rem; border: 1px solid var(--accent); background: var(--pink); border-radius: 50%; box-shadow: 0 0 0 3px white }
+.date { margin: 0 0 .1rem; color: var(--accent); font: 700 .77rem/1.5 system-ui, sans-serif; letter-spacing: .045em }
+h2 { margin: 0; font: 700 clamp(1.16rem, 4vw, 1.6rem)/1.22 var(--display) }
+.event p { margin: .36rem 0 }
+.flow { background: var(--blush); border-left: 2px solid var(--pink); padding: .5rem .68rem; margin-top: .5rem }
+.route { display: grid; grid-template-columns: minmax(0, 1fr) clamp(36px, 13vw, 84px) minmax(0, 1fr); align-items: center; gap: .3rem; font: 600 .8rem/1.24 system-ui,sans-serif }
+.route > :last-child { text-align: right }
+.arrow { position: relative; display: grid; place-items: center; min-height: 24px; color: var(--accent) }
+.arrow::before { content: ""; position: absolute; left: 0; right: 2px; top: calc(50% - 1px); border-top: 2px solid currentColor }
+.arrow::after { content: ""; position: absolute; width: 6px; height: 6px; right: 2px; top: calc(50% - 4px); border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg) }
+.coin { position: relative; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; border: 1px solid currentColor; background: var(--blush); font-weight: 700 }
+.amount { margin: .35rem 0 0; text-align: center; font: 700 .92rem/1.3 var(--body) }
+.conditional { background: white; border: 1px dashed var(--rule); border-left: 2px dashed var(--accent) }
+.conditional .arrow::before { border-top-style: dashed }
+.conditional .coin { background: white }
+.flow + .flow { margin-top: .35rem }
+details { margin-top: .28rem }
+summary { color: var(--accent); width: fit-content; max-width: 100%; padding: .28rem .12rem .28rem 0; min-height: 32px; font-size: .9rem; font-weight: 600; cursor: pointer }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+.detail { color: var(--muted); font-size: .94rem }
+.detail ul { margin: .3rem 0 .45rem; padding-left: 1.2rem }
+.detail a { color: var(--accent); text-underline-offset: .15em }
+@media (max-width: 420px) { .route { font-size: .74rem } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>How money moves through Cobbs Creek</h1>
+  <p>The reservoir sits in Cumberland County. Henrico owns and operates it. Follow the payments from the original deal to Henrico’s November 2026 update on Cumberland’s access to water.</p>
+</header>
+<ol class="timeline" role="list">
+  <li class="event">
+    <p class="date">By August 2010</p>
+    <h2>Cumberland covers early project costs</h2>
+    <div class="flow">
+      <div class="route"><span>Cumberland County</span><span class="arrow" aria-hidden="true"><span class="coin">$</span></span><span>Permits and wetlands mitigation</span></div>
+      <p class="amount">About $2.66 million up front</p>
+    </div>
+    <details>
+      <summary>What Cumberland spent</summary>
+      <div class="detail">
+        <p>The 2010 agreement records $2,104,646.09 for permitting and $550,383.77 for wetlands mitigation. Henrico agreed to reimburse both categories and take on construction and operating costs.</p>
+        <p><a href="https://henrico.gov/pdfs/manager/meetings2010/081010regmin.pdf#page=67" target="_blank" rel="noopener">2010 reservoir agreement</a></p>
+      </div>
+    </details>
+  </li>
+  <li class="event">
+    <p class="date">August 2010</p>
+    <h2>Henrico takes on the project and agrees to pay Cumberland</h2>
+    <div class="flow">
+      <div class="route"><span>Henrico County</span><span class="arrow" aria-hidden="true"><span class="coin">$</span></span><span>Cumberland County</span></div>
+      <p class="amount">About $2.66 million reimbursed in FY 2011 + $1,131,900 a year for 50 years</p>
+    </div>
+    <details>
+      <summary>See the reimbursements and payment schedule</summary>
+      <div class="detail">
+        <p>Cumberland’s FY 2011 audited accounts record $2,104,646 for permitting and $550,384 for wetlands mitigation, totaling $2,655,030. Those figures match the agreement to the nearest dollar. Henrico’s 2025 preliminary bond disclosure gives a different wetlands figure of $505,383.</p>
+        <p>The agreement schedules $56.6 million in fixed annual payments from FY 2011 through FY 2060, conditional on Cumberland keeping its consent in place and refraining from levying charges or taxes on the reservoir property. Payments in lieu of property taxes are scheduled to follow while the reservoir operates.</p>
+        <p><a href="https://henrico.gov/pdfs/manager/meetings2010/081010regmin.pdf#page=70" target="_blank" rel="noopener">Agreement and payment schedule</a> · <a href="https://cumberlandcounty.virginia.gov/ArchiveCenter/ViewFile/Item/77#page=86" target="_blank" rel="noopener">Cumberland’s FY 2011 audited accounts</a> · <a href="https://fmsbonds-wpoffload.s3.amazonaws.com/PROD/wp-content/uploads/2025/10/28094747/426170UN4-3.pdf#page=35" target="_blank" rel="noopener">Henrico bond disclosure</a></p>
+      </div>
+    </details>
+  </li>
+  <li class="event">
+    <p class="date">2017–2025</p>
+    <h2>Henrico builds the dams and reservoir facilities</h2>
+    <div class="flow">
+      <div class="route"><span>Henrico County</span><span class="arrow" aria-hidden="true"><span class="coin">$</span></span><span>Reservoir project</span></div>
+      <p class="amount">$291.2 million in project spending through June 2025</p>
+    </div>
+    <details>
+      <summary>What the project cost covers</summary>
+      <div class="detail">
+        <p>Preparatory utility work began in 2015. Henrico’s bond disclosure dates the start of reservoir and facility construction to 2017 and substantial completion to November 2024. The reservoir reached its normal water level in May 2025. The reported spending includes land, engineering, permits, utility relocation and construction.</p>
+        <p><a href="https://fmsbonds-wpoffload.s3.amazonaws.com/PROD/wp-content/uploads/2025/10/28094747/426170UN4-3.pdf#page=43" target="_blank" rel="noopener">Henrico bond disclosure, reservoir construction</a> · <a href="https://henrico.gov/projects/cobbs-creek-reservoir/" target="_blank" rel="noopener">Henrico’s project milestones</a></p>
+      </div>
+    </details>
+  </li>
+  <li class="event">
+    <p class="date">Fiscal year 2025</p>
+    <h2>Water customers pay Henrico’s utility</h2>
+    <div class="flow">
+      <div class="route"><span>Households, businesses, industry and wholesale customers</span><span class="arrow" aria-hidden="true"><span class="coin">$</span></span><span>Henrico’s utility</span></div>
+      <p class="amount">$81.4 million in water sales across the utility</p>
+    </div>
+    <details>
+      <summary>Who buys the water and what the figure covers</summary>
+      <div class="detail">
+        <p>Henrico serves residential, commercial and industrial customers. It also sells water wholesale to Hanover and Goochland. The $81.4 million is systemwide sales revenue before expenses. The budget gives no separate sales or profit figure for Cobbs Creek.</p>
+        <p>Henrico’s approved FY 2027 budget forecasts $85.3 million in water sales for FY 2028.</p>
+        <p><a href="https://henrico.gov/pdfs/finance/ApprovedBudgetFY27/28%20-%20Enterprise%20Fund%20Forecast%20FY27.pdf#page=2" target="_blank" rel="noopener">Henrico’s water and sewer forecast</a> · <a href="https://fmsbonds-wpoffload.s3.amazonaws.com/PROD/wp-content/uploads/2025/10/28094747/426170UN4-3.pdf#page=29" target="_blank" rel="noopener">Henrico utility customers</a></p>
+      </div>
+    </details>
+  </li>
+  <li class="event">
+    <p class="date">November 2026</p>
+    <h2>Cumberland’s option to buy raw water</h2>
+    <div class="flow conditional">
+      <div class="route"><span>Cumberland County</span><span class="arrow" aria-hidden="true"><span class="coin">$</span></span><span>Henrico County</span></div>
+      <p class="amount">Potential payment · Henrico said on Nov. 18 that no supply agreement was in place</p>
+    </div>
+    <details>
+      <summary>What Cumberland could buy</summary>
+      <div class="detail">
+        <p>Section 9 of the 2010 agreement calls for a separate supply agreement on request for an annual average of up to 7 million gallons of raw water a day. It calls for Henrico to set charges using the same cost-of-service method it uses for Goochland and Hanover. Henrico’s residential rate applies to delivered water. In October 2025, Henrico’s board authorized staff to revisit a proposal for up to 7 million gallons a day from the reservoir or the James River, with rates set annually. In November 2026, Henrico said there were no active talks.</p>
+        <p><a href="https://henrico.gov/pdfs/manager/meetings2010/081010regmin.pdf#page=69" target="_blank" rel="noopener">2010 agreement, section 9</a> · <a href="https://henrico.gov/pdfs/manager/meetings2025/101425regmins.PDF#page=35" target="_blank" rel="noopener">Henrico’s October 2025 resolution</a> · <a href="https://www.12onyourside.com/2026/11/18/community-groups-urge-henrico-protect-water-supply/" target="_blank" rel="noopener">Henrico’s November 2026 statement</a></p>
+      </div>
+    </details>
+  </li>
+</ol>
+</main>
+</body>
+</html>
