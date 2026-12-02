@@ -66,6 +66,8 @@ summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outli
   margin: 0;
   padding: 0;
   overflow-x: auto;
+  overflow-y: hidden;
+  align-items: start;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-color: var(--rule) transparent;
@@ -254,6 +256,45 @@ summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outli
   let scrollTimer;
   let requested;
 
+  const articleOrigins = new Set([
+    "https://theparlormagazine.com",
+    "https://www.theparlormagazine.com"
+  ]);
+  const main = carousel.closest("main");
+  let articleOrigin;
+  let lastHeight;
+
+  function reportHeight(force = false) {
+    if (!articleOrigin) return;
+    const height = Math.ceil(main.getBoundingClientRect().height);
+    if (!height || (!force && height === lastHeight)) return;
+    lastHeight = height;
+    window.parent.postMessage({ type: "embed-height", height }, articleOrigin);
+  }
+
+  function fitSlide() {
+    if (current < 0) return;
+    const height = Math.ceil(slides[current].getBoundingClientRect().height);
+    const value = height + "px";
+    if (height && track.style.height !== value) track.style.height = value;
+    reportHeight();
+  }
+
+  if (window.parent !== window) {
+    const referrerOrigin = document.referrer ? new URL(document.referrer).origin : "";
+    if (articleOrigins.has(referrerOrigin)) articleOrigin = referrerOrigin;
+    window.addEventListener("message", event => {
+      if (event.source !== window.parent || !articleOrigins.has(event.origin)) return;
+      if (event.data?.type !== "parlor-request-height") return;
+      articleOrigin = event.origin;
+      reportHeight(true);
+    });
+  }
+
+  const sizeObserver = new ResizeObserver(fitSlide);
+  sizeObserver.observe(main);
+  slides.forEach(slide => sizeObserver.observe(slide));
+
   function showState(index) {
     if (index === current) return;
     current = index;
@@ -265,6 +306,7 @@ summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outli
     next.setAttribute("aria-disabled", String(index === slides.length - 1));
     status.textContent = "Milestone " + (index + 1) + " of " + slides.length + ": " +
       slides[index].querySelector("h2").textContent;
+    fitSlide();
   }
 
   function goTo(index) {
@@ -300,6 +342,7 @@ summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outli
   showState(0);
   navigation.hidden = previous.hidden = next.hidden = false;
   carousel.dataset.ready = "";
+  fitSlide();
 })();
 </script>
 </body>
